@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Multiplication – The Mind Mainframe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="../../css/style.css">
+  <style>
+    /* ===== Page-only styles for Multiplication ===== */
+    :root {
+      --text-muted: #5d6478;
+      --green: #1fa463;
+      --green-soft: #e3f6ec;
+      --gold: #f5b301;
+      --red: #e5484d;
+      --red-soft: #fdecec;
+      --orange: #e8790c;
+      --purple: #7b5cf0;
+    }
+
+    main { max-width: 1150px; }
+    .hidden { display: none !important; }
+    button { font-family: inherit; cursor: pointer; }
+
+    /* ----- Back link + status pills ----- */
+    .toprow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 1.25rem;
+    }
+    .toprow .back { margin-bottom: 0; }
+    .pills { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-left: auto; }
+    .status-pill {
+      padding: 0.4rem 0.85rem;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      font-size: 0.95rem;
+      white-space: nowrap;
+    }
+    .pill-storage.saved-ok { color: var(--green); border-color: #bfe8d2; }
+    .pill-storage.saved-session { color: var(--orange); border-color: #f6d3ae; }
+
+    .btn {
+      padding: 0.65rem 1.3rem;
+      border-radius: 999px;
+      border: none;
+      background: var(--math);
+      color: #fff;
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+    .btn:hover { filter: brightness(1.08); }
+    .btn:focus-visible { outline: 3px solid var(--math-soft); outline-offset: 2px; }
+    .btn.big { font-size: 1.35rem; padding: 0.8rem 2.2rem; }
+    .btn.light { background: var(--math-soft); color: var(--math); }
+
+    /* ----- Layout ----- */
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 1.5rem;
+      align-items: start;
+    }
+    @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 1.4rem;
+      box-shadow: 0 4px 14px rgba(31, 36, 51, 0.06);
+    }
+    .panel h2 { margin: 0; font-size: 1.35rem; }
+    .subtitle { margin: 0.25rem 0 0; color: var(--text-muted); font-size: 0.95rem; }
+
+    /* ----- Stars ----- */
+    .stars-row { text-align: center; margin: 1rem 0 0; }
+    .star { font-size: 2.6rem; color: #d5d9e4; margin: 0 0.1rem; }
+    .star.earned { color: var(--gold); }
+    .stars-caption { text-align: center; margin: 0; font-weight: 600; }
+    .timer-prompt { text-align: center; margin: 0.15rem 0 0; color: var(--text-muted); font-size: 0.95rem; }
+
+    /* ----- Flashcard ----- */
+    .flashcard {
+      margin-top: 1.1rem;
+      min-height: 270px;
+      border: 3px solid var(--math-soft);
+      border-radius: 20px;
+      background: #fbfcff;
+      padding: 1.4rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      text-align: center;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .flashcard.correct-flash { border-color: var(--green); background: var(--green-soft); }
+    .flashcard.wrong-flash { border-color: var(--red); background: var(--red-soft); animation: shake 0.35s; }
+    @keyframes shake {
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+
+    .ready-heading { font-size: 1.45rem; margin: 0 0 0.5rem; }
+    .ready-text { font-size: 1.1rem; color: var(--text-muted); margin: 0 0 1.3rem; }
+    .hint { color: var(--text-muted); font-size: 0.9rem; margin-top: 0.6rem; }
+
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+    .card-badge {
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .badge-unknown { background: #efe9ff; color: var(--purple); }
+    .badge-known { background: var(--math-soft); color: var(--math); }
+    .badge-requeue { background: #fff1e2; color: var(--orange); }
+    .card-count { color: var(--text-muted); font-size: 0.95rem; }
+
+    .equation {
+      font-size: clamp(2.8rem, 9vw, 4.2rem);
+      font-weight: 700;
+      margin: 0.8rem 0 1rem;
+      white-space: nowrap;
+    }
+    .answer-slot {
+      display: inline-block;
+      min-width: 2.2ch;
+      padding: 0 0.15em;
+      border-bottom: 5px solid var(--math);
+      color: var(--math);
+    }
+    .answer-slot.empty { color: #c3cadb; }
+
+    .timer-wrap { display: flex; align-items: center; gap: 0.7rem; }
+    .timer-track { flex: 1; height: 12px; border-radius: 999px; background: #e9ecf4; overflow: hidden; }
+    .timer-fill { height: 100%; width: 100%; background: var(--green); border-radius: 999px; }
+    .timer-fill.warning { background: var(--gold); }
+    .timer-fill.danger { background: var(--red); }
+    .timer-readout { min-width: 3.5ch; text-align: right; color: var(--text-muted); font-weight: 600; }
+    .type-hint { margin-top: 0.9rem; color: var(--text-muted); font-size: 0.9rem; }
+
+    .correction-reason { font-size: 1.3rem; font-weight: 600; color: var(--red); margin: 0; }
+    .correction-label { margin: 0.7rem 0 0; color: var(--text-muted); }
+    .correction-equation { font-size: clamp(2.4rem, 8vw, 3.4rem); font-weight: 700; margin: 0.2rem 0 1rem; }
+
+    /* ----- Tabs ----- */
+    .tabs { display: flex; gap: 0.4rem; margin-bottom: 1rem; background: var(--bg); padding: 0.3rem; border-radius: 999px; }
+    .tab {
+      flex: 1;
+      padding: 0.55rem;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 1rem;
+      font-weight: 600;
+    }
+    .tab.active { background: var(--card); color: var(--text); box-shadow: 0 1px 4px rgba(31, 36, 51, 0.12); }
+
+    /* ----- Mastery grid ----- */
+    .grid-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 3px;
+      table-layout: fixed;
+      font-size: clamp(0.7rem, 1.6vw, 0.92rem);
+    }
+    .grid-table th { color: var(--text-muted); font-weight: 600; padding: 0.25rem 0; }
+    .grid-table .corner-cell { color: var(--math); }
+    .grid-table td { text-align: center; padding: 0.35rem 0; border-radius: 6px; cursor: pointer; }
+    .cell-unreached { background: #f1f3f8; color: #b4bbcc; }
+    .cell-next-factor { background: #fff8e1; color: #9a7b14; box-shadow: inset 0 0 0 1px #f3dc8c; }
+    .cell-deck { background: var(--math-soft); color: var(--math); font-weight: 600; box-shadow: inset 0 0 0 2px var(--math); }
+    .cell-mastered { background: var(--green); color: #fff; font-weight: 700; }
+
+    .inspector { margin: 0.8rem 0; min-height: 1.5em; text-align: center; font-weight: 600; }
+    .legend { display: flex; flex-wrap: wrap; gap: 0.9rem; justify-content: center; font-size: 0.88rem; color: var(--text-muted); }
+    .legend span { display: inline-flex; align-items: center; gap: 0.35rem; }
+    .swatch { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
+
+    /* ----- Log ----- */
+    .log-actions { display: flex; justify-content: flex-end; margin-bottom: 0.75rem; }
+    .log-scroll { max-height: 420px; overflow-y: auto; }
+    .log-table { width: 100%; border-collapse: collapse; }
+    .log-table th, .log-table td { padding: 0.55rem; border-bottom: 1px solid var(--line); text-align: left; }
+    .log-table th { color: var(--text-muted); font-weight: 600; font-size: 0.9rem; }
+
+    /* ----- Celebration modal ----- */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(31, 36, 51, 0.45);
+      z-index: 10;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .modal.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card);
+      border-radius: 24px;
+      padding: 2rem 1.5rem;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(31, 36, 51, 0.25);
+    }
+    .modal-box .party { font-size: 3rem; }
+    .modal-box h2 { margin: 0.3rem 0 0.4rem; }
+    .modal-box p { color: var(--text-muted); margin: 0; }
+    .grad-list { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; margin: 1.2rem 0 1.6rem; }
+    .grad-pill {
+      padding: 0.45rem 1rem;
+      border-radius: 999px;
+      background: var(--green);
+      color: #fff;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../../"><span class="brand-mark">🧠</span>The Mind Mainframe</a>
+    </div>
+  </div>
+
+  <section class="hero">
+    <h1>✖️ Multiplication</h1>
+    <p>Practice your facts and turn the grid green!</p>
+  </section>
+
+  <main>
+    <div class="toprow">
+      <a class="back" href="../">← Math</a>
+      <div class="pills">
+        <span id="headerFactorPill" class="status-pill">🎯 Factor: ×1s</span>
+        <span id="headerMasteryPill" class="status-pill">🏆 Mastered: 0 / 121</span>
+        <span id="headerStoragePill" class="status-pill pill-storage">💾 Checking…</span>
+      </div>
+    </div>
+
+    <div class="layout">
+      <!-- ===== Practice panel ===== -->
+      <section class="panel">
+        <h2 id="deckTitle">Daily 10-Card Deck</h2>
+        <p id="deckSubtitle" class="subtitle"></p>
+
+        <div class="stars-row">
+          <span id="star1" class="star">☆</span>
+          <span id="star2" class="star">☆</span>
+          <span id="star3" class="star">☆</span>
+        </div>
+        <p id="starsCaption" class="stars-caption">0 / 3 Stars to Graduate</p>
+        <p id="timerPrompt" class="timer-prompt"></p>
+
+        <div id="flashcardBox" class="flashcard">
+          <!-- Ready screen -->
+          <div id="readyView">
+            <h3 id="readyHeading" class="ready-heading">Ready to Practice?</h3>
+            <p id="readyText" class="ready-text">Get all 10 cards right before the timer runs out to earn a star. Earn 3 stars in a row to master your new facts!</p>
+            <button id="btnStartRun" class="btn big">Start ▶</button>
+            <div class="hint">or press Enter</div>
+          </div>
+
+          <!-- Question screen -->
+          <div id="questionView" class="hidden">
+            <div class="card-top">
+              <span id="cardTypeBadge" class="card-badge badge-known">Review Fact</span>
+              <span id="cardCountText" class="card-count">10 left</span>
+            </div>
+            <div class="equation">
+              <span id="equationText">1 × 1 =</span>
+              <span id="answerDisplay" class="answer-slot empty">?</span>
+            </div>
+            <div class="timer-wrap">
+              <div class="timer-track"><div id="timerFill" class="timer-fill"></div></div>
+              <span id="timerReadout" class="timer-readout">5.0s</span>
+            </div>
+            <div class="type-hint">Type your answer, then press Enter</div>
+          </div>
+
+          <!-- Correction screen -->
+          <div id="correctionView" class="hidden">
+            <p id="correctionReason" class="correction-reason">Time's Up!</p>
+            <p class="correction-label">Remember:</p>
+            <div id="correctionEquation" class="correction-equation"></div>
+            <button id="btnGotIt" class="btn big">Got It →</button>
+            <div class="hint">or press Enter</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Grid / Log panel ===== -->
+      <section class="panel">
+        <div class="tabs">
+          <button id="tabGridBtn" class="tab active">Mastery Grid</button>
+          <button id="tabLogBtn" class="tab">Mastered Log (<span id="logCountLabel">0</span>)</button>
+        </div>
+
+        <div id="gridTabPanel">
+          <table id="masteryGridTable" class="grid-table"></table>
+          <div id="gridInspector" class="inspector">Tap a square to see its fact</div>
+          <div class="legend">
+            <span><i class="swatch" style="background: var(--green);"></i>Mastered</span>
+            <span><i class="swatch" style="background: var(--math-soft); box-shadow: inset 0 0 0 2px var(--math);"></i>In your deck</span>
+            <span><i class="swatch" style="background: #fff8e1; box-shadow: inset 0 0 0 1px #f3dc8c;"></i>Up next</span>
+            <span><i class="swatch" style="background: #f1f3f8;"></i>Not yet</span>
+          </div>
+        </div>
+
+        <div id="logTabPanel" class="hidden">
+          <div class="log-actions">
+            <button id="btnExportCsv" class="btn light">⬇ Export CSV</button>
+          </div>
+          <div class="log-scroll">
+            <table class="log-table">
+              <thead><tr><th>#</th><th>Fact</th><th>Family</th><th>Date</th></tr></thead>
+              <tbody id="logTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>The Mind Mainframe · 3rd Grade Practice</footer>
+
+  <!-- ===== Celebration modal ===== -->
+  <div id="celebrationModal" class="modal">
+    <div class="modal-box">
+      <div class="party">🎉</div>
+      <h2 id="celHeading">3 Stars Earned! Facts Mastered!</h2>
+      <p id="celBody">Awesome work! These facts just turned GREEN on your Mastery Grid:</p>
+      <div id="celGraduatedList" class="grad-list"></div>
+      <button id="btnContinueNextDeck" class="btn big">Next Deck →</button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. CONSTANTS & EXACT PROGRESSION SEQUENCE
+    // =========================================================================
+    const STORAGE_KEY = 'mathFactsFoldingIn_v2';
+    const BACKUP_STORAGE_KEY = 'mathFactsFoldingIn_v2_backup';
+    const FACTOR_SEQUENCE = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 0];
+    const TOTAL_FACTS = 121;
+    const TIMER_SECONDS = 5.0; // Teacher setting: seconds per card
+
+    function makeFactId(a, b) {
+      return `${a}x${b}`;
+    }
+
+    function parseFactId(id) {
+      const [a, b] = id.split('x').map(Number);
+      return { id, a, b, answer: a * b };
+    }
+
+    function getFactorFamilyIds(factor) {
+      const ids = [];
+      for (let m = 0; m <= 10; m++) {
+        ids.push(makeFactId(factor, m));
+      }
+      return ids;
+    }
+
+    // =========================================================================
+    // 2. STATE & MULTI-LAYER PERSISTENCE
+    // =========================================================================
+    let state = {
+      currentFactorIndex: 0,
+      masteredIds: [],
+      masteryLog: [],
+      activeUnknownIds: [],
+      activeKnownIds: [],
+      dailyDeckIds: [],
+      stars: 0,
+      allMasteredMode: false,
+      timerSeconds: 5.0
+    };
+
+    let runState = {
+      inProgress: false,
+      awaitingCorrection: false,
+      queue: [],
+      missedSet: new Set(),
+      currentCard: null,
+      typedAnswer: '',
+      timerInterval: null,
+      totalMs: 5000,
+      leftMs: 5000
+    };
+
+    function writeCookieBackup(serialized) {
+      try {
+        if (serialized.length < 3800) {
+          document.cookie = `${STORAGE_KEY}=${encodeURIComponent(serialized)}; max-age=31536000; path=/; SameSite=Lax`;
+        }
+      } catch (e) {}
+    }
+
+    function readCookieBackup() {
+      try {
+        const match = document.cookie.split('; ').find(row => row.startsWith(`${STORAGE_KEY}=`));
+        return match ? decodeURIComponent(match.split('=')[1]) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveState() {
+      // Sync masteredIds with masteryLog so grid & log never drift apart
+      const logIds = state.masteryLog.map(entry => entry.id || `${entry.a}x${entry.b}`);
+      state.masteredIds = Array.from(new Set([...state.masteredIds, ...logIds]));
+
+      const serialized = JSON.stringify(state);
+      let persistentSaved = false;
+
+      try {
+        localStorage.setItem(STORAGE_KEY, serialized);
+        localStorage.setItem(BACKUP_STORAGE_KEY, serialized);
+        if (localStorage.getItem(STORAGE_KEY) === serialized) persistentSaved = true;
+      } catch (err) {}
+
+      try {
+        window.name = `MFFI_STATE:${serialized}`;
+      } catch (err) {}
+
+      writeCookieBackup(serialized);
+      if (!persistentSaved && readCookieBackup() === serialized) persistentSaved = true;
+
+      updateStorageBadge(persistentSaved);
+    }
+
+    function loadState() {
+      let raw = null;
+      try {
+        raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(BACKUP_STORAGE_KEY);
+      } catch (e) {}
+
+      if (!raw && typeof window.name === 'string' && window.name.startsWith('MFFI_STATE:')) {
+        raw = window.name.slice('MFFI_STATE:'.length);
+      }
+      if (!raw) raw = readCookieBackup();
+
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+          const logIds = (state.masteryLog || []).map(entry => entry.id || `${entry.a}x${entry.b}`);
+          state.masteredIds = Array.from(new Set([...(state.masteredIds || []), ...logIds]));
+        } catch (e) {}
+      }
+
+      if (!state.dailyDeckIds || state.dailyDeckIds.length === 0) {
+        buildInitialDeck();
+      }
+    }
+
+    function updateStorageBadge(isPersistent) {
+      const pill = document.getElementById('headerStoragePill');
+      if (!pill) return;
+      if (isPersistent) {
+        pill.textContent = '💾 Saved in Browser';
+        pill.className = 'status-pill pill-storage saved-ok';
+      } else {
+        pill.textContent = '⚠️ Progress Not Saving';
+        pill.className = 'status-pill pill-storage saved-session';
+      }
+    }
+
+    // =========================================================================
+    // 3. FOLDING-IN DECK BUILDER & 3-STAR GRADUATION ENGINE
+    // =========================================================================
+    function getNextUnmasteredFacts(count, excludeIds = []) {
+      const excluded = new Set([...state.masteredIds, ...excludeIds]);
+      const picked = [];
+      for (let i = state.currentFactorIndex; i < FACTOR_SEQUENCE.length; i++) {
+        const factor = FACTOR_SEQUENCE[i];
+        for (const id of getFactorFamilyIds(factor)) {
+          if (!excluded.has(id)) {
+            picked.push(id);
+            excluded.add(id);
+            if (picked.length === count) return picked;
+          }
+        }
+      }
+      return picked;
+    }
+
+    function buildInitialDeck() {
+      const unknowns = getNextUnmasteredFacts(2);
+      const currentFactor = FACTOR_SEQUENCE[state.currentFactorIndex] ?? 1;
+      const reviewPool = getFactorFamilyIds(currentFactor).filter(id => !unknowns.includes(id));
+      const knowns = reviewPool.slice(0, 8);
+
+      state.activeUnknownIds = unknowns;
+      state.activeKnownIds = knowns;
+      state.dailyDeckIds = [...unknowns, ...knowns];
+      state.stars = 0;
+      saveState();
+    }
+
+    function advanceFactorIfComplete() {
+      while (state.currentFactorIndex < FACTOR_SEQUENCE.length) {
+        const factor = FACTOR_SEQUENCE[state.currentFactorIndex];
+        const remaining = getFactorFamilyIds(factor).filter(id => !state.masteredIds.includes(id));
+        if (remaining.length === 0) {
+          state.currentFactorIndex++;
+        } else {
+          break;
+        }
+      }
+      if (state.currentFactorIndex >= FACTOR_SEQUENCE.length) {
+        state.allMasteredMode = true;
+      }
+    }
+
+    function graduateCurrentDeck() {
+      const today = new Date().toLocaleDateString();
+      const newlyGraduated = [...state.activeUnknownIds];
+
+      // 1. Permanently mark active unknown target facts as Mastered (turns cells GREEN)
+      for (const id of newlyGraduated) {
+        if (!state.masteredIds.includes(id)) {
+          state.masteredIds.push(id);
+        }
+        if (!state.masteryLog.some(item => item.id === id)) {
+          const { a, b, answer } = parseFactId(id);
+          state.masteryLog.push({
+            id,
+            a,
+            b,
+            fact: `${a} × ${b} = ${answer}`,
+            factor: `×${a}s`,
+            date: today
+          });
+        }
+      }
+
+      // 2. Advance factor pointer if all 11 facts in current factor are now mastered
+      advanceFactorIfComplete();
+
+      // 3. Fold in up to 2 new target facts & rotate review cards
+      const nextUnknowns = getNextUnmasteredFacts(2);
+      const neededKnownCount = Math.max(0, 10 - nextUnknowns.length);
+
+      // Keep 6 familiar review cards + newly graduated facts + fresh mastered pool
+      const pool = Array.from(new Set([...newlyGraduated, ...state.activeKnownIds, ...state.masteredIds]))
+        .filter(id => !nextUnknowns.includes(id));
+
+      // Shuffle review pool slightly so 6 familiar + 2 fresh rotate smoothly
+      const keptFamiliar = pool.slice(0, Math.min(6, neededKnownCount));
+      const remainingMastered = state.masteredIds.filter(id => !nextUnknowns.includes(id) && !keptFamiliar.includes(id));
+      const shuffledFresh = remainingMastered.sort(() => Math.random() - 0.5);
+      let nextKnowns = [...keptFamiliar, ...shuffledFresh].slice(0, neededKnownCount);
+
+      // Fill any remaining slots if early in progression (< 8 mastered facts total)
+      if (nextKnowns.length < neededKnownCount) {
+        const extraFiller = getNextUnmasteredFacts(neededKnownCount - nextKnowns.length, [...nextUnknowns, ...nextKnowns]);
+        nextKnowns = [...nextKnowns, ...extraFiller];
+      }
+
+      state.activeUnknownIds = nextUnknowns;
+      state.activeKnownIds = nextKnowns;
+      state.dailyDeckIds = [...nextUnknowns, ...nextKnowns];
+      state.stars = 0;
+      saveState();
+
+      // 4. Show Graduation Celebration Modal & immediately refresh grid
+      renderAll();
+      showCelebrationModal(newlyGraduated);
+    }
+
+    function showCelebrationModal(graduatedIds) {
+      const listEl = document.getElementById('celGraduatedList');
+      listEl.innerHTML = graduatedIds.map(id => {
+        const { a, b, answer } = parseFactId(id);
+        return `<span class="grad-pill">${a} × ${b} = ${answer}</span>`;
+      }).join('');
+
+      if (state.allMasteredMode) {
+        document.getElementById('celHeading').textContent = '🎉 All 121 Facts Mastered!';
+        document.getElementById('celBody').textContent = 'Incredible! Every multiplication fact from 0×0 to 10×10 is now green on your Mastery Grid!';
+      } else {
+        document.getElementById('celHeading').textContent = '3 Stars Earned! Facts Mastered!';
+        document.getElementById('celBody').textContent = 'Awesome work! These facts just turned GREEN on your Mastery Grid:';
+      }
+      document.getElementById('celebrationModal').classList.add('open');
+    }
+
+    // =========================================================================
+    // 4. 10-CARD PRACTICE RUN & TIMER ENGINE
+    // =========================================================================
+    function resetTimerBar() {
+      const fill = document.getElementById('timerFill');
+      fill.style.width = '100%';
+      fill.classList.remove('warning', 'danger');
+      document.getElementById('timerReadout').textContent = `${state.timerSeconds.toFixed(1)}s`;
+    }
+
+    function stopTimer() {
+      if (runState.timerInterval) {
+        clearInterval(runState.timerInterval);
+        runState.timerInterval = null;
+      }
+    }
+
+    function startTimer() {
+      stopTimer();
+      runState.totalMs = Math.max(1000, state.timerSeconds * 1000);
+      runState.leftMs = runState.totalMs;
+      resetTimerBar();
+
+      const fill = document.getElementById('timerFill');
+      const readout = document.getElementById('timerReadout');
+      const stepMs = 50;
+
+      runState.timerInterval = setInterval(() => {
+        runState.leftMs -= stepMs;
+        if (runState.leftMs <= 0) {
+          runState.leftMs = 0;
+          fill.style.width = '0%';
+          readout.textContent = '0.0s';
+          stopTimer();
+          handleCardMissed("Time's Up!");
+          return;
+        }
+        const pct = (runState.leftMs / runState.totalMs) * 100;
+        fill.style.width = `${pct}%`;
+        readout.textContent = `${(runState.leftMs / 1000).toFixed(1)}s`;
+        if (pct < 25) {
+          fill.classList.add('danger');
+          fill.classList.remove('warning');
+        } else if (pct < 55) {
+          fill.classList.add('warning');
+        }
+      }, stepMs);
+    }
+
+    function startRun() {
+      const shuffled = [...state.dailyDeckIds].sort(() => Math.random() - 0.5);
+      runState.inProgress = true;
+      runState.awaitingCorrection = false;
+      runState.queue = shuffled.map(id => ({
+        id,
+        isUnknown: state.activeUnknownIds.includes(id),
+        requeued: false
+      }));
+      runState.missedSet = new Set();
+
+      document.getElementById('readyView').classList.add('hidden');
+      document.getElementById('correctionView').classList.add('hidden');
+      document.getElementById('questionView').classList.remove('hidden');
+
+      loadNextCard();
+    }
+
+    function loadNextCard() {
+      if (runState.queue.length === 0) {
+        finishRun();
+        return;
+      }
+      runState.awaitingCorrection = false;
+      runState.currentCard = runState.queue.shift();
+      runState.typedAnswer = '';
+
+      const { a, b } = parseFactId(runState.currentCard.id);
+      const badge = document.getElementById('cardTypeBadge');
+      if (runState.currentCard.requeued) {
+        badge.textContent = 'Practice Again';
+        badge.className = 'card-badge badge-requeue';
+      } else if (runState.currentCard.isUnknown) {
+        badge.textContent = 'New Target Fact';
+        badge.className = 'card-badge badge-unknown';
+      } else {
+        badge.textContent = 'Review Fact';
+        badge.className = 'card-badge badge-known';
+      }
+
+      document.getElementById('cardCountText').textContent = `${runState.queue.length + 1} left`;
+      document.getElementById('equationText').textContent = `${a} × ${b} =`;
+      updateAnswerSlot();
+
+      document.getElementById('correctionView').classList.add('hidden');
+      document.getElementById('questionView').classList.remove('hidden');
+      startTimer();
+    }
+
+    function updateAnswerSlot() {
+      const slot = document.getElementById('answerDisplay');
+      if (runState.typedAnswer === '') {
+        slot.textContent = '?';
+        slot.classList.add('empty');
+      } else {
+        slot.textContent = runState.typedAnswer;
+        slot.classList.remove('empty');
+      }
+    }
+
+    function submitAnswer() {
+      if (!runState.inProgress || runState.awaitingCorrection || runState.typedAnswer === '') return;
+      stopTimer();
+
+      const { a, b, answer } = parseFactId(runState.currentCard.id);
+      const entered = Number(runState.typedAnswer);
+      const box = document.getElementById('flashcardBox');
+
+      if (entered === answer) {
+        box.classList.add('correct-flash');
+        setTimeout(() => box.classList.remove('correct-flash'), 220);
+        loadNextCard();
+      } else {
+        handleCardMissed(`You typed ${entered}`);
+      }
+    }
+
+    function handleCardMissed(reasonText) {
+      stopTimer();
+      runState.awaitingCorrection = true;
+      runState.missedSet.add(runState.currentCard.id);
+
+      const box = document.getElementById('flashcardBox');
+      box.classList.add('wrong-flash');
+      setTimeout(() => box.classList.remove('wrong-flash'), 350);
+
+      // Re-insert missed card 2 positions later in queue
+      const requeueCard = { ...runState.currentCard, requeued: true };
+      const insertAt = Math.min(2, runState.queue.length);
+      runState.queue.splice(insertAt, 0, requeueCard);
+
+      const { a, b, answer } = parseFactId(runState.currentCard.id);
+      document.getElementById('correctionReason').textContent = reasonText;
+      document.getElementById('correctionEquation').textContent = `${a} × ${b} = ${answer}`;
+
+      document.getElementById('questionView').classList.add('hidden');
+      document.getElementById('correctionView').classList.remove('hidden');
+    }
+
+    function finishRun() {
+      stopTimer();
+      runState.inProgress = false;
+      runState.awaitingCorrection = false;
+      resetTimerBar();
+
+      document.getElementById('questionView').classList.add('hidden');
+      document.getElementById('correctionView').classList.add('hidden');
+      document.getElementById('readyView').classList.remove('hidden');
+
+      const cleanRun = runState.missedSet.size === 0;
+      if (cleanRun) {
+        state.stars = Math.min(3, state.stars + 1);
+        saveState();
+        renderAll();
+
+        if (state.stars >= 3) {
+          graduateCurrentDeck();
+          return;
+        }
+        document.getElementById('readyHeading').textContent = `⭐ Clean Run! (${state.stars} / 3 Stars)`;
+        document.getElementById('readyText').textContent = `Earn ${3 - state.stars} more clean run${3 - state.stars === 1 ? '' : 's'} in a row to master these facts and turn them green!`;
+      } else {
+        // A missed or timed-out card breaks the streak: stars go back to 0
+        const hadStars = state.stars > 0;
+        state.stars = 0;
+        saveState();
+        renderAll();
+        document.getElementById('readyHeading').textContent = hadStars ? 'Streak Reset! Try Again' : 'Good Practice! Try for a Clean Run';
+        document.getElementById('readyText').textContent = `You missed or timed out on ${runState.missedSet.size} card(s). Get 3 clean runs in a row (all 10 right, under ${state.timerSeconds.toFixed(1)}s each) to master your new facts!`;
+      }
+    }
+
+    // =========================================================================
+    // 5. RENDERING: 0-10 MASTERY GRID (MASTERED = GREEN FIRST!), LOG, & HEADER
+    // =========================================================================
+    function renderMasteryGrid() {
+      const table = document.getElementById('masteryGridTable');
+      const currentFactor = FACTOR_SEQUENCE[state.currentFactorIndex] ?? 1;
+      const masteredSet = new Set(state.masteredIds);
+      const deckSet = new Set(state.dailyDeckIds);
+
+      let html = '<thead><tr><th class="corner-cell">×</th>';
+      for (let col = 0; col <= 10; col++) html += `<th>${col}</th>`;
+      html += '</tr></thead><tbody>';
+
+      for (let row = 0; row <= 10; row++) {
+        html += `<tr><th>${row}</th>`;
+        for (let col = 0; col <= 10; col++) {
+          const id = makeFactId(row, col);
+          const prod = row * col;
+          let cls = 'cell-unreached';
+          let statusLabel = 'Not Yet Reached';
+
+          // PRIORITY 1: Mastered facts ALWAYS turn GREEN even when kept in the 10-card review deck
+          if (masteredSet.has(id)) {
+            cls = 'cell-mastered';
+            statusLabel = 'Mastered (Green)';
+          } else if (deckSet.has(id)) {
+            cls = 'cell-deck';
+            statusLabel = 'Active 10-Card Deck';
+          } else if (row === currentFactor) {
+            cls = 'cell-next-factor';
+            statusLabel = `Current Factor (×${currentFactor}s) Up Next`;
+          }
+
+          html += `<td class="${cls}" data-fact="${row} × ${col} = ${prod} — ${statusLabel}">${prod}</td>`;
+        }
+        html += '</tr>';
+      }
+      html += '</tbody>';
+      table.innerHTML = html;
+
+      table.querySelectorAll('td').forEach(td => {
+        td.addEventListener('mouseenter', () => {
+          document.getElementById('gridInspector').textContent = td.dataset.fact;
+        });
+        td.addEventListener('click', () => {
+          document.getElementById('gridInspector').textContent = td.dataset.fact;
+        });
+      });
+    }
+
+    function renderLog() {
+      const tbody = document.getElementById('logTableBody');
+      document.getElementById('logCountLabel').textContent = state.masteryLog.length;
+
+      if (state.masteryLog.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--text-muted); padding: 22px;">Earn 3 Stars on your deck to graduate your first facts!</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = [...state.masteryLog].reverse().map((item, idx) => `
+        <tr>
+          <td>${state.masteryLog.length - idx}</td>
+          <td><strong>${item.fact}</strong></td>
+          <td>${item.factor}</td>
+          <td>${item.date}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderAll() {
+      const currentFactor = FACTOR_SEQUENCE[state.currentFactorIndex] ?? 1;
+      document.getElementById('headerFactorPill').textContent = state.allMasteredMode ? '🎯 All Factors Complete!' : `🎯 Factor: ×${currentFactor}s`;
+      document.getElementById('headerMasteryPill').textContent = `🏆 Mastered: ${state.masteredIds.length} / ${TOTAL_FACTS}`;
+
+      document.getElementById('deckTitle').textContent = state.allMasteredMode
+        ? 'Mastery Review Deck (All 121 Facts)'
+        : `Daily 10-Card Deck (×${currentFactor}s)`;
+      document.getElementById('deckSubtitle').textContent = `${state.activeUnknownIds.length} New ("Unknown") + ${state.activeKnownIds.length} Review ("Known") Cards`;
+
+      for (let i = 1; i <= 3; i++) {
+        const starEl = document.getElementById(`star${i}`);
+        if (i <= state.stars) {
+          starEl.textContent = '★';
+          starEl.classList.add('earned');
+        } else {
+          starEl.textContent = '☆';
+          starEl.classList.remove('earned');
+        }
+      }
+      document.getElementById('starsCaption').textContent = `${state.stars} / 3 Stars in a Row to Graduate`;
+      document.getElementById('timerPrompt').textContent = `Answer within ${state.timerSeconds.toFixed(1)} seconds for a clean star run!`;
+      if (!runState.inProgress) resetTimerBar();
+
+      renderMasteryGrid();
+      renderLog();
+    }
+
+    // =========================================================================
+    // 6. EVENT LISTENERS & KEYBOARD CONTROLS
+    // =========================================================================
+    document.getElementById('btnStartRun').addEventListener('click', startRun);
+    document.getElementById('btnGotIt').addEventListener('click', loadNextCard);
+    document.getElementById('btnContinueNextDeck').addEventListener('click', () => {
+      document.getElementById('celebrationModal').classList.remove('open');
+      document.getElementById('readyHeading').textContent = 'Ready for Your New 10-Card Deck?';
+      document.getElementById('readyText').textContent = '6 familiar review cards kept + 2 fresh review cards + 2 new target facts folded in!';
+    });
+
+    document.getElementById('tabGridBtn').addEventListener('click', () => {
+      document.getElementById('tabGridBtn').classList.add('active');
+      document.getElementById('tabLogBtn').classList.remove('active');
+      document.getElementById('gridTabPanel').classList.remove('hidden');
+      document.getElementById('logTabPanel').classList.add('hidden');
+    });
+
+    document.getElementById('tabLogBtn').addEventListener('click', () => {
+      document.getElementById('tabLogBtn').classList.add('active');
+      document.getElementById('tabGridBtn').classList.remove('active');
+      document.getElementById('logTabPanel').classList.remove('hidden');
+      document.getElementById('gridTabPanel').classList.add('hidden');
+    });
+
+    document.getElementById('btnExportCsv').addEventListener('click', () => {
+      const rows = [['Number', 'Fact', 'Factor', 'Date Mastered']];
+      state.masteryLog.forEach((item, i) => rows.push([i + 1, item.fact, item.factor, item.date]));
+      const csv = rows.map(r => r.join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'mastered-multiplication-facts.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+
+    // Global Keyboard Handler
+    document.addEventListener('keydown', (e) => {
+      if (document.getElementById('celebrationModal').classList.contains('open')) {
+        if (e.key === 'Enter') document.getElementById('btnContinueNextDeck').click();
+        return;
+      }
+      if (!runState.inProgress) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          startRun();
+        }
+        return;
+      }
+      if (runState.awaitingCorrection) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          loadNextCard();
+        }
+        return;
+      }
+      if (e.key >= '0' && e.key <= '9') {
+        if (runState.typedAnswer.length < 3) {
+          runState.typedAnswer += e.key;
+          updateAnswerSlot();
+        }
+      } else if (e.key === 'Backspace') {
+        runState.typedAnswer = runState.typedAnswer.slice(0, -1);
+        updateAnswerSlot();
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        submitAnswer();
+      }
+    });
+
+
+    // Buttons shouldn't keep focus, or Enter would trigger them a second time
+    ['btnStartRun', 'btnGotIt', 'btnContinueNextDeck'].forEach(id => {
+      document.getElementById(id).addEventListener('click', e => e.currentTarget.blur());
+    });
+
+    // Boot App
+    loadState();
+    state.timerSeconds = TIMER_SECONDS;
+    saveState();
+    renderAll();
+  </script>
+</body>
+</html>
