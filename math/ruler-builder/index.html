@@ -79,7 +79,7 @@
       position: relative;
       width: 100%;
       min-width: 760px;
-      height: 810px;
+      height: 700px;
       background-color: #fbfcff;
       background-image: radial-gradient(#d3d8e4 1.2px, transparent 1.2px);
       background-size: 22px 22px;
@@ -418,6 +418,8 @@
       tagA.style.top = (RECT_Y + Math.max(h / 2, 30) - tagA.offsetHeight / 2 + (h < 150 ? 8 : 0)) + 'px';
       eq.style.left = RECT_X + 'px';
       eq.style.top = (RECT_Y + h + 88) + 'px';   // leaves room for the ruler under the rectangle
+      // Work area is only as tall as it needs to be (room for the vertical ruler too)
+      $('stage').style.height = Math.max(RECT_Y + 70 + RULER_INCHES * PPI, RECT_Y + h + 88 + 150) + 'px';
     }
 
     function setFb(text, kind) { $('fb').textContent = text; $('fb').className = 'fb' + (kind ? ' ' + kind : ''); }
@@ -558,7 +560,7 @@
     }
 
     function resetRuler() {
-      R = { x: 120, y: 725, vertical: false };
+      R = { x: 120, y: RECT_Y + active().W * PPI + 14, vertical: false };   // just under the rectangle
       placeRuler();
     }
 
@@ -567,7 +569,7 @@
       R.vertical = !R.vertical;
       // Park the ruler somewhere sensible after turning it
       if (R.vertical) { R.x = 90; R.y = 70; }
-      else { R.x = 120; R.y = 725; }
+      else { R.x = 120; R.y = RECT_Y + p.W * PPI + 14; }
       placeRuler();
     }
 
