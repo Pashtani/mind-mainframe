@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ruler Builder – The Mind Mainframe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="../../css/style.css">
+  <style>
+    /* ===== Page-only styles for Ruler Builder ===== */
+    :root {
+      --muted: #5d6478;
+      --purple: #6c4cf1;
+      --purple-fill: #a98bff;
+      --purple-soft: #efe9ff;
+      --orange: #d9730d;
+      --orange-soft: #fff1dc;
+      --green: #1fa463;
+      --green-soft: #e3f6ec;
+      --red: #e5484d;
+      --red-soft: #fdecec;
+      --amber: #f5b301;
+      --ruler: #fde98a;
+      --ruler-edge: #d4a500;
+    }
+
+    main { max-width: 1240px; }
+    .hidden { display: none !important; }
+    button, select, input { font-family: inherit; }
+    button { cursor: pointer; }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      box-shadow: 0 4px 14px rgba(31, 36, 51, 0.06);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 1.5rem;
+      align-items: start;
+    }
+    @media (max-width: 1020px) { .layout { grid-template-columns: 1fr; } }
+
+    /* ----- Problem header ----- */
+    .head { padding: 1.1rem 1.4rem; }
+    .badges { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .badge { padding: 0.2rem 0.75rem; border-radius: 999px; font-size: 0.85rem; font-weight: 600; }
+    .badge.num { background: var(--purple-soft); color: var(--purple); }
+    .badge.unit { background: var(--orange-soft); color: var(--orange); }
+    .badge.redo { background: var(--red-soft); color: var(--red); }
+    .task { margin: 0.6rem 0 0.9rem; font-size: 1.2rem; font-weight: 600; line-height: 1.45; }
+    .task .lw { color: var(--purple); text-decoration: underline; }
+    .task .in { color: var(--orange); }
+    .head-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      padding: 0.6rem 1.15rem;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #f6f7fb;
+      color: var(--text);
+      font-size: 1rem;
+      font-weight: 600;
+    }
+    .btn:hover { border-color: #c9cfdd; }
+    .btn.primary { background: var(--purple); border-color: var(--purple); color: #fff; }
+    .btn.primary:hover { filter: brightness(1.08); }
+    .btn.go { background: var(--green); border-color: var(--green); color: #fff; }
+    .btn:focus-visible { outline: 3px solid var(--purple-soft); outline-offset: 2px; }
+
+    /* ----- Work area ----- */
+    .stage-wrap { margin-top: 1.25rem; padding: 0; overflow: auto; }
+    .stage {
+      position: relative;
+      width: 100%;
+      min-width: 760px;
+      height: 810px;
+      background-color: #fbfcff;
+      background-image: radial-gradient(#d3d8e4 1.2px, transparent 1.2px);
+      background-size: 22px 22px;
+      border-radius: 20px;
+      overflow: hidden;
+      touch-action: none;
+    }
+    .tip {
+      position: absolute; left: 12px; top: 12px;
+      background: #fff; border: 1px solid var(--line); border-radius: 999px;
+      padding: 0.3rem 0.8rem; font-size: 0.85rem; color: var(--muted);
+      z-index: 2;
+    }
+    .tip b { color: var(--red); }
+    .tip .rot { color: var(--purple); font-weight: 600; }
+    .ruler-status {
+      position: absolute; right: 12px; bottom: 12px;
+      background: #2b3040; color: #fff; border-radius: 8px;
+      padding: 0.3rem 0.7rem; font-size: 0.8rem; font-weight: 600;
+      z-index: 2;
+    }
+
+    .rect {
+      position: absolute;
+      background: var(--purple-fill);
+      border: 3px solid var(--purple);
+      border-radius: 4px;
+      box-sizing: border-box;
+    }
+
+    .tag {
+      position: absolute;
+      display: flex; align-items: center; gap: 0.35rem;
+      background: #fff;
+      border: 2px solid #2b3040;
+      border-radius: 10px;
+      padding: 0.2rem 0.55rem;
+      font-size: 0.85rem; font-weight: 600; color: var(--muted);
+      z-index: 3;
+    }
+    .tag input {
+      width: 52px; height: 30px;
+      border: none; outline: none;
+      text-align: center;
+      font-size: 1.15rem; font-weight: 700; color: var(--text);
+      background: transparent;
+    }
+    .tag input::placeholder { color: #b8bfcf; font-weight: 600; }
+    .tag.area { flex-direction: column; gap: 0.1rem; padding: 0.35rem 0.6rem; }
+    .tag.area small { font-size: 0.7rem; letter-spacing: 0.04em; }
+    .tag.area input {
+      width: 70px; height: 34px;
+      border: 1px solid var(--line); border-radius: 8px; background: #f6f7fb;
+    }
+    .tag:focus-within { border-color: var(--purple); box-shadow: 0 0 0 3px var(--purple-soft); }
+
+    .eqbox {
+      position: absolute;
+      width: 470px;
+      background: #fff;
+      border: 2px solid #d5dae6;
+      border-radius: 16px;
+      padding: 0.8rem;
+      z-index: 3;
+      box-shadow: 0 6px 18px rgba(31, 36, 51, 0.08);
+    }
+    .eq-row { display: flex; gap: 0.45rem; align-items: center; }
+    .eq-row input {
+      flex: 1; min-width: 0; height: 44px;
+      border: 2px solid #d5dae6; border-radius: 12px;
+      padding: 0 0.7rem; font-size: 1.15rem; font-weight: 600; color: var(--text);
+    }
+    .eq-row input:focus, .eq-row select:focus { outline: none; border-color: var(--purple); box-shadow: 0 0 0 3px var(--purple-soft); }
+    .sym {
+      width: 38px; height: 38px; border-radius: 10px;
+      border: 1px solid #cfc4ff; background: var(--purple-soft); color: var(--purple);
+      font-size: 1.1rem; font-weight: 700;
+    }
+    .eq-row select {
+      height: 44px; border: 2px solid #d5dae6; border-radius: 12px;
+      padding: 0 0.5rem; font-size: 1rem; font-weight: 600; color: var(--text); background: #fff;
+    }
+    .eq-actions { display: flex; align-items: center; gap: 0.8rem; margin-top: 0.7rem; }
+    .fb { font-size: 0.95rem; font-weight: 600; line-height: 1.35; }
+    .fb.ok { color: var(--green); }
+    .fb.bad { color: var(--red); }
+
+    .guide { position: absolute; z-index: 4; pointer-events: none; }
+    .guide.v { top: 0; bottom: 0; width: 0; border-left: 2px dashed var(--red); }
+    .guide.h { left: 0; right: 0; height: 0; border-top: 2px dashed var(--red); }
+
+    .ruler {
+      position: absolute;
+      z-index: 5;
+      cursor: grab;
+      user-select: none;
+      filter: drop-shadow(0 6px 10px rgba(31, 36, 51, 0.18));
+    }
+    .ruler.dragging { cursor: grabbing; }
+    .ruler svg { display: block; }
+    .ruler-rot {
+      position: absolute; right: 14px; top: -14px;
+      display: inline-flex; align-items: center; gap: 0.25rem;
+      background: var(--purple); color: #fff; border: 2px solid #fff;
+      border-radius: 999px; padding: 0.15rem 0.6rem;
+      font-size: 0.8rem; font-weight: 600;
+    }
+
+    /* ----- Progress grid ----- */
+    .side { padding: 1.2rem 1.25rem; position: sticky; top: 1rem; }
+    .side-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; }
+    .side-head h2 { margin: 0; font-size: 1.2rem; }
+    .side-head p { margin: 0.15rem 0 0; font-size: 0.85rem; color: var(--muted); }
+    .side-head p b { color: var(--red); }
+    .link-btn { background: none; border: none; color: var(--muted); font-weight: 600; font-size: 0.9rem; padding: 0.2rem 0.3rem; }
+    .link-btn:hover { color: var(--text); text-decoration: underline; }
+
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; margin: 1rem 0 0.8rem; }
+    .stat { border-radius: 14px; padding: 0.7rem 0.4rem; text-align: center; border: 1px solid; }
+    .stat b { display: block; font-size: 1.5rem; }
+    .stat span { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.03em; }
+    .stat.c { background: var(--green-soft); border-color: #bfe8d2; color: #137a48; }
+    .stat.r { background: var(--red-soft); border-color: #f6c6c7; color: #c0282d; }
+    .stat.a { background: var(--purple-soft); border-color: #d8ccff; color: var(--purple); }
+
+    .legend {
+      display: flex; flex-wrap: wrap; gap: 0.8rem; justify-content: center;
+      background: #f6f7fb; border-radius: 12px; padding: 0.5rem; font-size: 0.85rem; color: var(--muted);
+    }
+    .legend span { display: inline-flex; align-items: center; gap: 0.3rem; }
+    .sw { width: 13px; height: 13px; border-radius: 4px; display: inline-block; }
+
+    .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.6rem; margin-top: 0.9rem; }
+    .cell {
+      height: 50px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 1rem;
+      border: 1px solid var(--line); background: #f6f7fb; color: #9aa2b5;
+    }
+    .cell.cur { border: 2px solid var(--purple); background: var(--purple-soft); color: var(--purple); }
+    .cell.green { background: var(--green); border-color: var(--green); color: #fff; }
+    .cell.red { background: var(--red); border-color: var(--red); color: #fff; cursor: pointer; }
+    .cell.red:hover { filter: brightness(1.1); }
+    .cell.redone { background: var(--green); border: 3px solid var(--amber); color: #fff; }
+    .cell.redoing { outline: 3px solid var(--purple); outline-offset: 2px; }
+    .side-note { margin: 1rem 0 0; padding-top: 0.8rem; border-top: 1px solid var(--line); font-size: 0.85rem; color: var(--muted); font-style: italic; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../../"><span class="brand-mark">🧠</span>The Mind Mainframe</a>
+    </div>
+  </div>
+
+  <section class="hero">
+    <h1>📏 Ruler Builder</h1>
+    <p>Measure the sides, then find the area</p>
+  </section>
+
+  <main>
+    <a class="back" href="../">← Math</a>
+
+    <div class="layout">
+      <div>
+        <!-- ===== Problem header ===== -->
+        <section class="panel head">
+          <div class="badges">
+            <span id="probBadge" class="badge num">Problem #1</span>
+            <span class="badge unit">Measure in INCHES</span>
+            <span id="redoBadge" class="badge redo hidden">Redo with teacher</span>
+          </div>
+          <p class="task">Measure <span class="lw">Length &amp; Width</span> in <span class="in">inches</span>, type them on the rectangle, and write the area equation underneath.</p>
+          <div class="head-actions">
+            <button id="btnReset" class="btn">→ Reset Ruler</button>
+            <button id="btnRotate" class="btn primary">⟳ Rotate Ruler (Vertical)</button>
+          </div>
+        </section>
+
+        <!-- ===== Work area ===== -->
+        <section class="panel stage-wrap">
+          <div id="stage" class="stage">
+            <div class="tip">1. Line up <b>0</b> with each edge &nbsp;•&nbsp; 2. Click <span class="rot">Rotate</span> (or tap the handle on the ruler) for Width!</div>
+            <div id="rulerStatus" class="ruler-status">Ruler: Horizontal (0°)</div>
+
+            <div id="rect" class="rect"></div>
+
+            <label id="tagL" class="tag">L: <input id="inL" type="text" inputmode="numeric" autocomplete="off" placeholder="Len" aria-label="Length in inches"> in</label>
+            <label id="tagW" class="tag">W: <input id="inW" type="text" inputmode="numeric" autocomplete="off" placeholder="Wid" aria-label="Width in inches"> in</label>
+            <label id="tagA" class="tag area"><small>AREA</small><input id="inArea" type="text" inputmode="numeric" autocomplete="off" placeholder="Area" aria-label="Area"></label>
+
+            <div id="eqbox" class="eqbox">
+              <div class="eq-row">
+                <input id="inEq" type="text" autocomplete="off" placeholder="5 × 3 = 15" aria-label="Area equation">
+                <button class="sym" data-sym=" × " aria-label="Insert times sign">×</button>
+                <button class="sym" data-sym=" = " aria-label="Insert equals sign">=</button>
+                <select id="inUnits" aria-label="Units">
+                  <option value="">Units…</option>
+                  <option value="in">inches</option>
+                  <option value="sqin">square inches</option>
+                  <option value="ft">feet</option>
+                  <option value="sqft">square feet</option>
+                </select>
+              </div>
+              <div class="eq-actions">
+                <button id="btnCheck" class="btn go">Check</button>
+                <span id="fb" class="fb"></span>
+              </div>
+            </div>
+
+            <div id="guide" class="guide v"></div>
+            <div id="ruler" class="ruler" aria-label="Ruler. Drag to move.">
+              <svg id="rulerSvg"></svg>
+              <button id="rulerRot" class="ruler-rot" aria-label="Rotate ruler">⟳ Rotate</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ===== Progress grid ===== -->
+      <aside class="panel side">
+        <div class="side-head">
+          <div>
+            <h2>Progress Grid</h2>
+            <p>Click any <b>red box</b> to redo with teacher</p>
+          </div>
+          <button id="btnResetGrid" class="link-btn">Reset Grid</button>
+        </div>
+        <div class="stats">
+          <div class="stat c"><b id="statC">0</b><span>CORRECT</span></div>
+          <div class="stat r"><b id="statR">0</b><span>TO REVIEW</span></div>
+          <div class="stat a"><b id="statA">—</b><span>ACCURACY</span></div>
+        </div>
+        <div class="legend">
+          <span><i class="sw" style="background: var(--green);"></i>Correct</span>
+          <span><i class="sw" style="background: var(--red);"></i>Missed (Click to Redo)</span>
+          <span><i class="sw" style="background: var(--green); border: 2px solid var(--amber);"></i>Redone ✓</span>
+        </div>
+        <div id="grid" class="grid"></div>
+        <p class="side-note">Completed problems appear above. Missed problems turn red so a teacher can click them later for supervised practice.</p>
+      </aside>
+    </div>
+  </main>
+
+  <footer>The Mind Mainframe · 3rd Grade Practice</footer>
+
+  <script>
+    // =========================================================================
+    // SETTINGS
+    // =========================================================================
+    const PPI = 60;                 // screen pixels per "inch"
+    const RULER_INCHES = 8;
+    const RULER_PAD = 16;           // space before the 0 mark and after the last mark
+    const RULER_H = 62;
+    const RECT_X = 200, RECT_Y = 100;
+    const SNAP = 12;                // how close (px) the ruler snaps to an edge
+    const SESSION_KEY = 'rulerBuilder_session';
+
+    // Sizes get a little bigger after the first 5 problems
+    function sizeRange(n) {
+      return n <= 5 ? { L: [3, 5], W: [2, 4] } : { L: [3, 8], W: [2, 6] };
+    }
+
+    // =========================================================================
+    // STATE (saved for this browser tab only; closing the tab starts over)
+    // =========================================================================
+    let S = {
+      log: [],          // [{ L, W, status: 'cur'|'green'|'red'|'redone', done }]
+      active: -1,       // index of the problem on screen
+      returnTo: null,   // problem to go back to after a teacher redo
+      redo: false
+    };
+    let R = { x: 0, y: 0, vertical: false };   // position of the ruler's 0 mark
+
+    const $ = id => document.getElementById(id);
+    const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+    const active = () => S.log[S.active];
+
+    function save() { try { sessionStorage.setItem(SESSION_KEY, JSON.stringify(S)); } catch (e) {} }
+    function load() {
+      try {
+        const raw = sessionStorage.getItem(SESSION_KEY);
+        if (raw) { S = { ...S, ...JSON.parse(raw) }; return true; }
+      } catch (e) {}
+      return false;
+    }
+
+    // =========================================================================
+    // PROBLEMS
+    // =========================================================================
+    function newProblem() {
+      const n = S.log.length + 1, range = sizeRange(n), last = S.log[S.log.length - 1];
+      let L, W;
+      do { L = rnd(range.L[0], range.L[1]); W = rnd(range.W[0], range.W[1]); }
+      while (last && last.L === L && last.W === W);
+      S.log.push({ L, W, status: 'cur', done: false });
+      S.active = S.log.length - 1;
+      S.redo = false;
+      S.returnTo = null;
+      save();
+      showProblem();
+    }
+
+    function startRedo(i) {
+      if (S.redo) return;
+      const curP = active();
+      S.returnTo = curP && !curP.done ? S.active : null;
+      S.active = i;
+      S.redo = true;
+      save();
+      showProblem();
+    }
+
+    function showProblem() {
+      ['inL', 'inW', 'inArea', 'inEq'].forEach(id => $(id).value = '');
+      $('inUnits').value = '';
+      setFb('', '');
+      $('btnCheck').textContent = 'Check';
+      layoutProblem();
+      resetRuler();
+      renderGrid();
+      $('probBadge').textContent = 'Problem #' + (S.active + 1);
+      $('redoBadge').classList.toggle('hidden', !S.redo);
+    }
+
+    function layoutProblem() {
+      const p = active(), w = p.L * PPI, h = p.W * PPI;
+      Object.assign($('rect').style, { left: RECT_X + 'px', top: RECT_Y + 'px', width: w + 'px', height: h + 'px' });
+
+      const tagL = $('tagL'), tagW = $('tagW'), tagA = $('tagA'), eq = $('eqbox');
+      tagL.style.left = (RECT_X + w / 2 - tagL.offsetWidth / 2) + 'px';
+      tagL.style.top = (RECT_Y - tagL.offsetHeight / 2) + 'px';
+      tagW.style.left = (RECT_X - tagW.offsetWidth - 10) + 'px';
+      tagW.style.top = (RECT_Y + h / 2 - tagW.offsetHeight / 2) + 'px';
+      tagA.style.left = (RECT_X + w / 2 - tagA.offsetWidth / 2) + 'px';
+      tagA.style.top = (RECT_Y + Math.max(h / 2, 30) - tagA.offsetHeight / 2 + (h < 150 ? 8 : 0)) + 'px';
+      eq.style.left = RECT_X + 'px';
+      eq.style.top = (RECT_Y + h + 88) + 'px';   // leaves room for the ruler under the rectangle
+    }
+
+    function setFb(text, kind) { $('fb').textContent = text; $('fb').className = 'fb' + (kind ? ' ' + kind : ''); }
+
+    function num(id) { const v = $(id).value.trim(); return /^\d+$/.test(v) ? Number(v) : null; }
+
+    function parseEq(text) {
+      const t = text.replace(/[xX*]/g, '×').replace(/\s+/g, '');
+      const m = t.match(/^(\d+)×(\d+)=(\d+)$/);
+      return m ? { a: +m[1], b: +m[2], c: +m[3] } : null;
+    }
+
+    function check() {
+      const p = active();
+      if (p.done && !S.redo) { newProblem(); return; }
+      if (S.redo && $('btnCheck').textContent.startsWith('Next')) { finishRedo(); return; }
+
+      const L = num('inL'), W = num('inW'), A = num('inArea'), eq = parseEq($('inEq').value), units = $('inUnits').value;
+
+      if (L === null || W === null || A === null || !$('inEq').value.trim() || !units) {
+        setFb('Fill in length, width, area, the equation, and the units.', 'bad'); return;
+      }
+      let err = '';
+      if (L !== p.L) err = 'Measure the length again. Line up 0 with the left corner.';
+      else if (W !== p.W) err = 'Measure the width again. Rotate the ruler and line up 0 with the top corner.';
+      else if (!eq) err = 'Write the equation like this: 5 × 3 = 15.';
+      else if (!((eq.a === p.L && eq.b === p.W) || (eq.a === p.W && eq.b === p.L))) err = 'Use your length and width in the equation.';
+      else if (eq.c !== p.L * p.W) err = 'Check your multiplication.';
+      else if (A !== eq.c) err = 'Put the area from your equation in the middle of the rectangle.';
+      else if (units !== 'sqin') err = 'Area is measured in square units. Check your units.';
+
+      if (err) {
+        if (p.status === 'cur') p.status = 'red';
+        save(); renderGrid();
+        setFb(err + ' Try again.', 'bad');
+        return;
+      }
+
+      // Correct
+      if (S.redo) {
+        p.status = 'redone';
+        save(); renderGrid();
+        setFb(`Yes! ${p.L} × ${p.W} = ${p.L * p.W} square inches. Redone ✓`, 'ok');
+        $('btnCheck').textContent = 'Next →';
+        return;
+      }
+      p.done = true;
+      if (p.status === 'cur') p.status = 'green';
+      save(); renderGrid();
+      setFb(`Yes! ${p.L} × ${p.W} = ${p.L * p.W} square inches.`, 'ok');
+      $('btnCheck').textContent = 'Next →';
+      $('btnCheck').focus({ preventScroll: true });
+    }
+
+    function finishRedo() {
+      S.redo = false;
+      if (S.returnTo !== null) { S.active = S.returnTo; S.returnTo = null; save(); showProblem(); }
+      else newProblem();
+    }
+
+    // =========================================================================
+    // PROGRESS GRID
+    // =========================================================================
+    function renderGrid() {
+      const total = Math.max(20, Math.ceil((S.log.length + 1) / 5) * 5);
+      let h = '';
+      for (let i = 0; i < total; i++) {
+        const p = S.log[i];
+        let cls = '';
+        if (p) {
+          if (i === S.active && S.redo) cls = p.status === 'redone' ? 'redone redoing' : 'red redoing';
+          else if (!p.done) cls = p.status === 'red' ? 'red' : 'cur';
+          else cls = p.status;
+          if (!p.done && i === S.active && !S.redo) cls = p.status === 'red' ? 'red cur' : 'cur';
+        }
+        const title = p ? `Problem ${i + 1}: ${p.L} in × ${p.W} in` : '';
+        h += `<div class="cell ${cls}" data-i="${i}" title="${title}">${i + 1}</div>`;
+      }
+      $('grid').innerHTML = h;
+
+      const done = S.log.filter(p => p.done);
+      const green = done.filter(p => p.status === 'green').length;
+      const red = S.log.filter(p => p.done && p.status === 'red').length;
+      $('statC').textContent = green;
+      $('statR').textContent = red;
+      $('statA').textContent = done.length ? Math.round((green / done.length) * 100) + '%' : '—';
+    }
+
+    $('grid').addEventListener('click', e => {
+      const cell = e.target.closest('.cell');
+      if (!cell) return;
+      const i = Number(cell.dataset.i), p = S.log[i];
+      if (p && p.done && p.status === 'red' && i !== S.active) startRedo(i);
+    });
+
+    $('btnResetGrid').addEventListener('click', () => {
+      if (!confirm('Reset the Progress Grid and start over?')) return;
+      S = { log: [], active: -1, returnTo: null, redo: false };
+      newProblem();
+    });
+
+    // =========================================================================
+    // RULER
+    // =========================================================================
+    function buildRuler() {
+      const W = RULER_INCHES * PPI + RULER_PAD * 2, H = RULER_H;
+      let s = `<rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="8" fill="#fde98a" stroke="#d4a500" stroke-width="2"/>`;
+      for (let q = 0; q <= RULER_INCHES * 4; q++) {
+        const x = RULER_PAD + q * PPI / 4;
+        const len = q % 4 === 0 ? 24 : q % 2 === 0 ? 16 : 10;
+        const color = q === 0 ? '#e5484d' : '#1f2433';
+        s += `<line x1="${x}" y1="1" x2="${x}" y2="${len}" stroke="${color}" stroke-width="${q % 4 === 0 ? 2.5 : 1.5}"/>`;
+        if (q % 4 === 0) {
+          s += `<text x="${x}" y="44" text-anchor="middle" font-family="Lexend, sans-serif" font-size="17" font-weight="700" fill="${color}">${q / 4}</text>`;
+        }
+      }
+      s += `<text x="${W - RULER_PAD}" y="${H - 6}" text-anchor="end" font-family="Lexend, sans-serif" font-size="10" font-weight="700" fill="#a67c00">INCHES (in)</text>`;
+      const svg = $('rulerSvg');
+      svg.setAttribute('width', W); svg.setAttribute('height', H);
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      svg.innerHTML = s;
+      $('ruler').style.width = W + 'px';
+      $('ruler').style.height = H + 'px';
+      $('ruler').style.transformOrigin = `${RULER_PAD}px 0px`;
+    }
+
+    function placeRuler() {
+      const el = $('ruler');
+      el.style.left = (R.x - RULER_PAD) + 'px';
+      el.style.top = R.y + 'px';
+      el.style.transform = R.vertical ? 'rotate(90deg)' : 'none';
+      const g = $('guide');
+      g.className = 'guide ' + (R.vertical ? 'h' : 'v');
+      if (R.vertical) { g.style.top = R.y + 'px'; g.style.left = ''; }
+      else { g.style.left = R.x + 'px'; g.style.top = ''; }
+      $('rulerStatus').textContent = R.vertical ? 'Ruler: Vertical (90°)' : 'Ruler: Horizontal (0°)';
+      $('btnRotate').textContent = R.vertical ? '⟳ Rotate Ruler (Horizontal)' : '⟳ Rotate Ruler (Vertical)';
+    }
+
+    function resetRuler() {
+      R = { x: 120, y: 725, vertical: false };
+      placeRuler();
+    }
+
+    function rotateRuler() {
+      const p = active();
+      R.vertical = !R.vertical;
+      // Park the ruler somewhere sensible after turning it
+      if (R.vertical) { R.x = 90; R.y = 70; }
+      else { R.x = 120; R.y = 725; }
+      placeRuler();
+    }
+
+    function snap() {
+      const p = active(), rx = RECT_X, ry = RECT_Y, rw = p.L * PPI, rh = p.W * PPI;
+      if (!R.vertical) {
+        if (Math.abs(R.x - rx) < SNAP) R.x = rx;
+        if (Math.abs(R.y - (ry + rh)) < SNAP) R.y = ry + rh;
+        if (Math.abs(R.y - ry) < SNAP) R.y = ry;
+      } else {
+        if (Math.abs(R.y - ry) < SNAP) R.y = ry;
+        if (Math.abs(R.x - rx) < SNAP) R.x = rx;
+        if (Math.abs(R.x - (rx + rw)) < SNAP) R.x = rx + rw;
+      }
+    }
+
+    // Dragging (mouse, pen, or touch)
+    let drag = null;
+    $('ruler').addEventListener('pointerdown', e => {
+      if (e.target.closest('#rulerRot')) return;
+      drag = { px: e.clientX, py: e.clientY, x: R.x, y: R.y };
+      $('ruler').setPointerCapture(e.pointerId);
+      $('ruler').classList.add('dragging');
+    });
+    $('ruler').addEventListener('pointermove', e => {
+      if (!drag) return;
+      const stage = $('stage');
+      R.x = Math.min(stage.clientWidth - 10, Math.max(10, drag.x + e.clientX - drag.px));
+      R.y = Math.min(stage.clientHeight - 10, Math.max(10, drag.y + e.clientY - drag.py));
+      snap();
+      placeRuler();
+    });
+    const endDrag = () => { drag = null; $('ruler').classList.remove('dragging'); };
+    $('ruler').addEventListener('pointerup', endDrag);
+    $('ruler').addEventListener('pointercancel', endDrag);
+
+    $('btnRotate').addEventListener('click', rotateRuler);
+    $('rulerRot').addEventListener('click', rotateRuler);
+    $('btnReset').addEventListener('click', resetRuler);
+
+    // =========================================================================
+    // INPUTS
+    // =========================================================================
+    document.querySelectorAll('.sym').forEach(b => b.addEventListener('click', () => {
+      const inp = $('inEq'), s = inp.selectionStart ?? inp.value.length, e = inp.selectionEnd ?? s;
+      inp.value = inp.value.slice(0, s) + b.dataset.sym + inp.value.slice(e);
+      const pos = s + b.dataset.sym.length;
+      inp.focus(); inp.setSelectionRange(pos, pos);
+    }));
+
+    ['inL', 'inW', 'inArea', 'inEq'].forEach(id => {
+      $(id).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); check(); } });
+      $(id).addEventListener('input', () => { if ($('fb').classList.contains('bad')) setFb('', ''); });
+    });
+    $('btnCheck').addEventListener('click', check);
+    $('btnCheck').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); check(); } });
+
+    // =========================================================================
+    // START
+    // =========================================================================
+    buildRuler();
+    if (load() && S.log.length && S.active >= 0) {
+      const p = active();
+      if (p.done && !S.redo) newProblem();
+      else showProblem();
+    } else {
+      newProblem();
+    }
+  </script>
+</body>
+</html>
