@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Word Study – The Mind Mainframe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="../../css/style.css">
+  <style>
+    /* ===== Page-only styles for the Word Study menu ===== */
+    .panel {
+      background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+      padding: 1.25rem 1.4rem; box-shadow: 0 4px 14px rgba(31, 36, 51, 0.06); margin-bottom: 1.5rem;
+    }
+    .panel h2 { margin: 0 0 0.6rem; font-size: 1.3rem; color: var(--reading); }
+    .rules { margin: 0; padding-left: 1.2rem; font-size: 1.1rem; }
+    .rules li { margin: 0.25rem 0; }
+    .words { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.4rem; }
+    .words span { background: var(--reading-soft); border-radius: 999px; padding: 0.25rem 0.85rem; font-size: 1.05rem; }
+    .words span.vocab { background: var(--reading); color: #fff; font-weight: 600; }
+    .vocab-list { margin: 0; padding: 0; list-style: none; }
+    .vocab-list li { padding: 0.5rem 0; border-top: 1px solid var(--line); font-size: 1.05rem; }
+    .vocab-list li:first-child { border-top: none; }
+    .vocab-list b { color: var(--reading); }
+    .note { color: var(--muted); font-size: 0.95rem; margin: 0.6rem 0 0; }
+    .choices { margin-top: 0.5rem; }
+    .card .name { font-size: 1.6rem; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../../"><span class="brand-mark">🧠</span>The Mind Mainframe</a>
+    </div>
+  </div>
+
+  <section class="hero">
+    <h1>🔤 Word Study</h1>
+    <p id="weekTitle">This week's spelling and vocabulary</p>
+  </section>
+
+  <main>
+    <a class="back" href="../">← Reading</a>
+
+    <section class="panel">
+      <h2>This Week's Spelling Pattern</h2>
+      <ul class="rules" id="rules"></ul>
+    </section>
+
+    <section class="panel">
+      <h2>Spelling Words</h2>
+      <div class="words" id="spelling"></div>
+      <p class="note">Words in dark boxes are also vocabulary words.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Vocabulary Words</h2>
+      <ul class="vocab-list" id="vocab"></ul>
+    </section>
+
+    <div class="choices">
+      <a class="card reading" href="word-sort/">
+        <span class="icon">🗂️</span>
+        <span class="name">Word Sort</span>
+        <span class="small">Sort words by sound</span>
+        <span class="go">Start →</span>
+      </a>
+      <a class="card reading" href="spell-it/">
+        <span class="icon">🔊</span>
+        <span class="name">Spell It</span>
+        <span class="small">Listen and spell</span>
+        <span class="go">Start →</span>
+      </a>
+      <a class="card reading" href="word-chains/">
+        <span class="icon">🔗</span>
+        <span class="name">Word Chains</span>
+        <span class="small">Change one part, make a new word</span>
+        <span class="go">Start →</span>
+      </a>
+      <a class="card reading" href="vocab-match/">
+        <span class="icon">📖</span>
+        <span class="name">Vocab Match</span>
+        <span class="small">Read the meaning, type the word</span>
+        <span class="go">Start →</span>
+      </a>
+      <a class="card reading" href="example-or-not/">
+        <span class="icon">🤔</span>
+        <span class="name">Example or Not?</span>
+        <span class="small">Does the sentence show the word?</span>
+        <span class="go">Start →</span>
+      </a>
+    </div>
+  </main>
+
+  <footer>The Mind Mainframe · 3rd Grade Practice</footer>
+
+  <script src="week.js"></script>
+  <script>
+    function esc(s) { return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c])); }
+    const vocabWords = WEEK.vocab.map(v => v.word.toLowerCase());
+
+    document.getElementById("weekTitle").textContent = "This week: " + WEEK.title;
+    document.getElementById("rules").innerHTML = WEEK.patternRules.map(r => "<li>" + esc(r) + "</li>").join("");
+    document.getElementById("spelling").innerHTML = WEEK.sounds
+      .flatMap(g => g.words)
+      .map(w => '<span class="' + (vocabWords.includes(w.toLowerCase()) ? "vocab" : "") + '">' + esc(w) + "</span>")
+      .join("");
+    document.getElementById("vocab").innerHTML = WEEK.vocab
+      .map(v => "<li><b>" + esc(v.word) + "</b> – " + esc(v.definition) + "</li>").join("");
+  </script>
+</body>
+</html>

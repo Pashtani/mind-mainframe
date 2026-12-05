@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Word Chains – The Mind Mainframe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="../../../css/style.css">
+  <style>
+    /* ===== Page-only styles ===== */
+    :root { --green: #1fa463; --red: #e5484d; --amber: #f5b301; }
+    .hidden { display: none !important; }
+    button { font-family: inherit; cursor: pointer; }
+    .panel {
+      background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+      padding: 1.25rem 1.4rem; box-shadow: 0 4px 14px rgba(31, 36, 51, 0.06);
+    }
+    .btn {
+      padding: 0.65rem 1.4rem; border-radius: 999px; border: none;
+      background: var(--reading); color: #fff; font-size: 1.05rem; font-weight: 600;
+    }
+    .btn:hover { filter: brightness(1.08); }
+    .btn:focus-visible { outline: 3px solid var(--reading-soft); outline-offset: 2px; }
+    .btn.light { background: var(--reading-soft); color: var(--reading); }
+
+    /* ----- Teacher tracker ----- */
+    .tracker-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; }
+    .tracker-head h2 { margin: 0; font-size: 1.15rem; }
+    .legend { display: flex; flex-wrap: wrap; gap: 0.9rem; font-size: 0.9rem; color: var(--muted); }
+    .legend span { display: inline-flex; align-items: center; gap: 0.35rem; }
+    .swatch { width: 14px; height: 14px; border-radius: 4px; display: inline-block; border: 1px solid var(--line); }
+    .squares { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 0.75rem; }
+    .sq {
+      width: 34px; height: 34px; border-radius: 8px; display: inline-flex; align-items: center;
+      justify-content: center; font-size: 0.9rem; font-weight: 600; border: 1px solid var(--line);
+      color: var(--muted); background: #fff;
+    }
+    .sq.green { background: var(--green); border-color: var(--green); color: #fff; }
+    .sq.red { background: var(--red); border-color: var(--red); color: #fff; }
+    .sq.amber { background: var(--amber); border-color: var(--amber); color: #3d2c00; }
+    .sq.cur { border: 3px solid var(--text); color: var(--text); }
+    .count { margin: 0.6rem 0 0; color: var(--muted); font-size: 0.95rem; }
+
+    /* ----- Practice area ----- */
+    .practice { margin-top: 1.5rem; text-align: center; }
+    .ask { margin: 0; color: var(--muted); font-size: 1.15rem; }
+    .big { font-size: clamp(2.2rem, 7vw, 3.4rem); font-weight: 700; margin: 0.5rem 0; letter-spacing: 0.01em; }
+    .sentence { font-size: 1.45rem; font-weight: 500; margin: 0.9rem auto; max-width: 640px; }
+    .answer {
+      width: min(360px, 90%); height: 62px; text-align: center; font-family: inherit;
+      font-size: 1.8rem; font-weight: 600; color: var(--text); border: 2px solid var(--line);
+      border-radius: 14px; background: #fbfcff; margin-top: 0.75rem;
+    }
+    .answer:focus { outline: none; border-color: var(--reading); box-shadow: 0 0 0 4px var(--reading-soft); }
+    .keys { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.8rem; margin-top: 1rem; }
+    .key {
+      display: inline-flex; align-items: center; gap: 0.6rem; padding: 0.6rem 1.1rem;
+      border: 2px solid var(--line); border-radius: 14px; background: #fff; font-size: 1.2rem;
+    }
+    .key kbd {
+      display: inline-grid; place-items: center; min-width: 2.2rem; height: 2.2rem; padding: 0 0.4rem;
+      border-radius: 8px; background: var(--reading-soft); color: var(--reading);
+      font-family: inherit; font-weight: 700; border-bottom: 3px solid #f3c2b8;
+    }
+    .key.right { border-color: var(--green); background: #e8f7ef; }
+    .key.wrong { border-color: var(--red); background: #fdecec; }
+    .fb { min-height: 2.2em; margin: 1rem 0 0; font-size: 1.25rem; font-weight: 600; }
+    .fb.good { color: var(--green); }
+    .fb.bad { color: var(--red); }
+    .fb small { display: block; font-size: 1rem; color: var(--muted); font-weight: 500; }
+    .done-box h2 { margin: 0.3rem 0; font-size: 1.8rem; }
+    .done-box p { color: var(--muted); font-size: 1.1rem; }
+    .chain { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.5rem; font-size: 1.4rem; margin: 0.5rem 0; }
+    .chain .w { background: var(--reading-soft); border-radius: 12px; padding: 0.2rem 0.8rem; font-weight: 600; }
+    .chain .q { border: 2px dashed var(--reading); border-radius: 12px; padding: 0.2rem 1.2rem; color: var(--reading); font-weight: 700; }
+    .chain .later { color: var(--line); }
+    .clue { font-size: 1.4rem; font-weight: 600; margin: 0.8rem 0 0; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../../../"><span class="brand-mark">🧠</span>The Mind Mainframe</a>
+    </div>
+  </div>
+
+  <section class="hero">
+    <h1>🔗 Word Chains</h1>
+    <p id="weekTitle">Change one part to make a new word</p>
+  </section>
+
+  <main>
+    <a class="back" href="../">← Word Study</a>
+
+    <section class="panel">
+      <div class="tracker-head">
+        <h2>My Progress</h2>
+        <div class="legend">
+          <span><i class="swatch" style="background:var(--green);border-color:var(--green)"></i>Right first try</span>
+          <span><i class="swatch" style="background:var(--amber);border-color:var(--amber)"></i>Fixed later</span>
+          <span><i class="swatch" style="background:var(--red);border-color:var(--red)"></i>Missed</span>
+        </div>
+      </div>
+      <div class="squares" id="squares"></div>
+      <p class="count" id="count"></p>
+    </section>
+
+    <section class="panel practice" id="practice">
+      <div id="prompt"></div>
+      <input class="answer" id="answer" type="text" autocomplete="off" autocorrect="off"
+             autocapitalize="off" spellcheck="false" aria-label="Type your answer">
+      <p class="fb" id="fb"></p>
+    </section>
+
+    <section class="panel practice done-box hidden" id="done">
+      <div style="font-size:3rem">🎉</div>
+      <h2>You finished!</h2>
+      <p id="doneText"></p>
+      <button class="btn" id="btnAgain">Practice again</button>
+    </section>
+
+  </main>
+
+  <footer>The Mind Mainframe · 3rd Grade Practice</footer>
+
+  <script src="../week.js"></script>
+  <script>
+    // ===== Shared practice engine (same on every Word Study page) =====
+    const $ = id => document.getElementById(id);
+    const ACTIVITY = "word-chains";
+    const KEY = "wordstudy-" + ACTIVITY + "-" + WEEK.id;
+    let S = null;          // saved progress for this tab
+    let phase = "ask";     // "ask" = waiting for an answer, "fb" = showing feedback
+    let timer = null;
+
+    function shuffle(a) {
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+    function clean(s) { return String(s).trim().toLowerCase().replace(/\s+/g, " "); }
+    function save() { try { sessionStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+    function newRun() {
+      const order = makeOrder();
+      S = { n: ITEMS.length, order: order, queue: order.slice(), res: {}, started: false };
+      save();
+    }
+    function load() {
+      try {
+        const raw = sessionStorage.getItem(KEY);
+        if (raw) { const s = JSON.parse(raw); if (s && s.n === ITEMS.length) { S = s; return; } }
+      } catch (e) {}
+      newRun();
+    }
+
+    function drawTracker() {
+      const cur = S.queue[0];
+      $("squares").innerHTML = S.order.map((idx, i) => {
+        const r = S.res[idx] || "";
+        return '<span class="sq ' + r + (idx === cur ? " cur" : "") + '">' + (i + 1) + "</span>";
+      }).join("");
+      const finished = S.order.filter(i => S.res[i] === "green" || S.res[i] === "amber").length;
+      $("count").textContent = finished + " of " + S.n + " done";
+    }
+
+    function show() {
+      clearTimeout(timer);
+      drawTracker();
+      if (typeof afterDraw === "function") afterDraw();
+      if (S.queue.length === 0) { finish(); return; }
+      $("practice").classList.remove("hidden");
+      $("done").classList.add("hidden");
+      $("fb").textContent = ""; $("fb").className = "fb";
+      phase = "ask";
+      renderItem(ITEMS[S.queue[0]]);
+    }
+
+    function mark(correct, rightAnswerHtml) {
+      const idx = S.queue.shift();
+      const was = S.res[idx] || "";
+      if (correct) {
+        S.res[idx] = was === "red" ? "amber" : (was === "" ? "green" : was);
+      } else {
+        S.res[idx] = "red";
+        S.queue.push(idx);                 // missed items come back at the end
+      }
+      save();
+      phase = "fb";
+      const fb = $("fb");
+      if (correct) {
+        fb.className = "fb good"; fb.innerHTML = "✅ Correct!";
+        timer = setTimeout(show, 900);
+      } else {
+        fb.className = "fb bad";
+        fb.innerHTML = "❌ " + rightAnswerHtml + "<small>Press Enter to keep going. You will see this one again.</small>";
+      }
+      drawTracker();
+    }
+
+    function finish() {
+      $("practice").classList.add("hidden");
+      $("done").classList.remove("hidden");
+      const greens = S.order.filter(i => S.res[i] === "green").length;
+      $("doneText").textContent = greens + " of " + S.n + " right on the first try.";
+    }
+
+    document.addEventListener("keydown", e => {
+      if (phase === "fb" && e.key === "Enter") { e.preventDefault(); show(); return; }
+      if (phase === "ask" && S.queue.length) handleKey(e);
+    });
+    $("btnAgain").addEventListener("click", () => { newRun(); show(); });
+
+    // ===== This page's activity =====
+
+    const ITEMS = [];
+    WEEK.chains.forEach((c, ci) => {
+      for (let s = 1; s < c.words.length; s++) ITEMS.push({ chain: ci, step: s, word: c.words[s], clue: c.clues[s - 1] || "" });
+    });
+    function makeOrder() {
+      // Chains come in a random order, but steps stay in order inside a chain.
+      const chainOrder = shuffle(WEEK.chains.map((_, i) => i));
+      const out = [];
+      chainOrder.forEach(ci => ITEMS.forEach((it, i) => { if (it.chain === ci) out.push(i); }));
+      return out;
+    }
+    function esc(s) { return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c])); }
+    // Typed answers: Enter checks.
+    function handleKey(e) {
+      if (e.key !== "Enter") return;
+      e.preventDefault();
+      const typed = clean($("answer").value);
+      if (!typed) return;
+      checkTyped(typed);
+    }
+    function readyInput() {
+      const a = $("answer");
+      a.value = ""; a.disabled = false; a.focus();
+    }
+    function lockInput() { $("answer").disabled = true; }
+
+    function renderItem(item) {
+      const words = WEEK.chains[item.chain].words;
+      let html = "";
+      for (let s = 0; s < words.length; s++) {
+        if (s > 0) html += '<span class="arrow">→</span>';
+        if (s < item.step) html += '<span class="w">' + esc(words[s]) + '</span>';
+        else if (s === item.step) html += '<span class="q">?</span>';
+        else html += '<span class="later">___</span>';
+      }
+      $("prompt").innerHTML = '<p class="ask">Start with <b>' + esc(words[item.step - 1]) + '</b></p>' +
+        '<div class="chain">' + html + '</div>' +
+        '<p class="clue">' + esc(item.clue) + '</p>';
+      readyInput();
+    }
+    function checkTyped(typed) {
+      const item = ITEMS[S.queue[0]];
+      lockInput();
+      mark(typed === clean(item.word), 'The new word is <b>' + esc(item.word) + '</b>.');
+    }
+
+
+    $("weekTitle").textContent = "This week: " + WEEK.title;
+    load();
+    if (typeof beforeStart === "function") beforeStart(); else show();
+  </script>
+</body>
+</html>
