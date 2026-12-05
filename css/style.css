@@ -1,0 +1,198 @@
+/* ===== The Mind Mainframe: shared styles for every page ===== */
+
+:root {
+  --bg: #f6f7fb;
+  --card: #ffffff;
+  --text: #1f2433;
+  --muted: #5d6478;
+  --line: #e4e7f0;
+  --math: #3867f0;
+  --math-soft: #e8eeff;
+  --reading: #f0674f;
+  --reading-soft: #ffece8;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Lexend", "Segoe UI", Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.5;
+}
+
+/* ----- Top bar ----- */
+.topbar {
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+}
+
+.topbar-inner {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0.9rem 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  text-decoration: none;
+  color: var(--text);
+  font-weight: 600;
+  font-size: 1.15rem;
+}
+
+.brand-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--math), #7b5cf0);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 1.2rem;
+}
+
+/* ----- Page heading ----- */
+.hero {
+  text-align: center;
+  padding: 3rem 1.25rem 1.5rem;
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: clamp(2rem, 5.5vw, 3rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.hero p {
+  margin: 0.6rem 0 0;
+  font-size: 1.3rem;
+  color: var(--muted);
+}
+
+main {
+  flex: 1;
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 1rem 1.25rem 2rem;
+}
+
+/* ----- Choice cards ----- */
+.choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.5rem;
+}
+
+.card {
+  --accent: var(--math);
+  --accent-soft: var(--math-soft);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.4rem;
+  padding: 2.25rem 1.5rem 2rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-top: 6px solid var(--accent);
+  border-radius: 20px;
+  text-decoration: none;
+  color: var(--text);
+  box-shadow: 0 4px 14px rgba(31, 36, 51, 0.06);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.card:hover,
+.card:focus-visible {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px rgba(31, 36, 51, 0.12);
+  outline: none;
+}
+
+.card:focus-visible { box-shadow: 0 0 0 4px var(--accent-soft), 0 12px 28px rgba(31, 36, 51, 0.12); }
+
+.card .icon {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  display: grid;
+  place-items: center;
+  font-size: 2.8rem;
+  margin-bottom: 0.6rem;
+}
+
+.card .name {
+  font-size: 1.9rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.card .small {
+  font-size: 1.05rem;
+  color: var(--muted);
+}
+
+.card .go {
+  margin-top: 1rem;
+  padding: 0.55rem 1.4rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+  font-size: 1.05rem;
+}
+
+.card.math    { --accent: var(--math);    --accent-soft: var(--math-soft); }
+.card.reading { --accent: var(--reading); --accent-soft: var(--reading-soft); }
+
+/* ----- Back link ----- */
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-bottom: 1.25rem;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.back:hover, .back:focus-visible { border-color: var(--muted); outline: none; }
+
+/* ----- "Coming soon" box ----- */
+.coming-soon {
+  text-align: center;
+  background: var(--card);
+  border: 2px dashed var(--line);
+  border-radius: 20px;
+  padding: 2.5rem 1rem;
+  font-size: 1.25rem;
+  color: var(--muted);
+}
+
+.coming-soon .icon { font-size: 2.8rem; display: block; margin-bottom: 0.4rem; }
+
+footer {
+  text-align: center;
+  padding: 1.5rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+  border-top: 1px solid var(--line);
+  background: var(--card);
+}
